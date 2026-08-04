@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect , useRef } from "react";
 
 function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -15,6 +15,8 @@ function Header() {
       window.removeEventListener("scroll", handleScroll);
     };
   }, []);
+
+
 
   return (
     <header

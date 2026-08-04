@@ -1,83 +1,119 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useMovie } from "../../../context/MovieContext.jsx";
 
 function ContextCard() {
   const { movie } = useMovie();
+
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const scrollRef = useRef(null);
+
+  // if (!movie || movie.length === 0) {
+  //   return <div>Loading...</div>;
+  // }
+
+  // const movies = movie[currentIndex];
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentIndex((prevIndex) => (prevIndex + 1) % movie.length);
+    }, 30000);
+
+    console.log("movie");
+
+    return () => clearInterval(interval);
+  }, [movie]);
   if (!movie || movie.length === 0) {
     return <div>Loading...</div>;
   }
-  const [currentIndex, setCurrentIndex] = useState(0);
 
   const movies = movie[currentIndex];
-  console.log("movies", movies);
 
-  useEffect(() => {
-    if (!movie || movie.length === 0) return;
+  const scrollLeft = () => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollBy({
+        left: -800,
+        behavior: "smooth",
+      });
+    }
+  };
 
-    const intervel = setInterval(() => {
-      setCurrentIndex((prevIndex) => (prevIndex + 1) % movie.length);
-    }, 30000);
-    return () => clearInterval(intervel);
-  }, [movie]);
+  const scrollRight = () => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollBy({
+        left: 800,
+        behavior: "smooth",
+      });
+    }
+  };
 
   return (
     <div
-      className="contextrcard-container flex flex-col content-center h-screen w-auto bg-center bg-cover "
+      className="flex flex-col h-screen bg-cover bg-center"
       style={{
         backgroundImage: `url(${movies.banner_url})`,
       }}
     >
-      <div className="card-content content-around w-100 mt-60 mb-10 ml-20 flex-col ">
-        <div className="content-lable rounded-sm w-15 text-white text-center mb-3 bg-red-600 ">
+      {/* Banner Content */}
+      <div className="mt-60 ml-20 w-[500px]">
+        <div className="bg-red-600 text-white rounded px-3 py-1 w-fit mb-4">
           Movie
         </div>
-        <div className="card-title text-6xl tracking-tight font-bold text-left text-white  mb-4">
-          {movies.title}
-        </div>
-        <div className="card-description text-left  text-white mb-4">
-          {movies.description}
-        </div>
-        <div className="card-button flex gap-3 ">
-          <button className="rounded-sm bg-cyan-700 w-20  text-sm font-semibold text-black bg-white transition hover:bg-gray-300">
-            Play
+
+        <h1 className="text-6xl font-bold text-white mb-4">{movies.title}</h1>
+
+        <p className="text-white mb-6">{movies.description}</p>
+
+        <div className="flex gap-3">
+          <button className="bg-white text-black px-6 py-2 rounded hover:bg-gray-300 font-semibold">
+            ▶ Play
           </button>
-          <button className="rounded-sm bg-cyan-700  px-4 py-2 text-sm font-semibold  bg-gray-400 text-white transition hover:bg-gray-600">
+
+          <button className="bg-gray-500 text-white px-6 py-2 rounded hover:bg-gray-700">
             More Info
           </button>
         </div>
       </div>
-      <div className="movie-card relative group flex gap-2 ml-10 mb-10 mr-10 w-auto  ">
+
+      <div className="relative flex gap-3 mx-10 mt-10  mb-10">
         <button
-          className=" h-40  
-          bg-black/80 hover:bg-black text-white transition duration-300 rounded-sm p-2"
+          onClick={scrollLeft}
+          className="h-40 px-3 bg-black/80 hover:bg-black text-white rounded z-10"
         >
-          ⬅️
+          ⬅
         </button>
-        <div className="movie-card-content  flex overflow-x-auto hide-scrollbar gap-3 ">
-          {movie.map((item) => (
-            <div key={item.id} className="w-60 flex-shrink-0">
+
+        <div
+          ref={scrollRef}
+          className="flex overflow-x-auto items-center gap-4 hide-scrollbar scroll-smooth"
+        >
+          {movie.map((item, index) => (
+            <div
+              key={item.id}
+              className="w-60 flex-shrink-0 cursor-pointer"
+              onClick={() => setCurrentIndex(index)}
+            >
               <img
                 src={item.banner_url}
                 alt={item.title}
-                className="w-full h-40 rounded-lg overflow-hidden"
+                className="w-full h-40 rounded-lg object-cover hover:scale-120 transition duration-300"
               />
 
-              <div className="p-1">
-                <h2 className="text-gray-500 text-md font-semibold">
-                  {item.title}
-                </h2>
-              </div>
+              <h2 className="text-white mt-2 text-center font-semibold">
+                {item.title}
+              </h2>
             </div>
           ))}
         </div>
+
         <button
-          className=" h-40  
-         bg-black/80 hover:bg-black text-white transition duration-300 rounded-sm p-2"
+          onClick={scrollRight}
+          className="h-40 px-3 bg-black/80 hover:bg-black text-white rounded z-10"
         >
-          ➡️
+          ➡
         </button>
       </div>
     </div>
   );
 }
+
 export default ContextCard;
